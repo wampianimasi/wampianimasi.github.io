@@ -1,0 +1,1157 @@
+/* Pengaturan Dasar & Variabel Warna */
+:root {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 50%, #ecfeff 100%);
+    color: var(--text-main);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.08), transparent 40%),
+                      radial-gradient(circle at 80% 80%, rgba(16,185,129,0.08), transparent 40%);
+    z-index: -1;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ==========================================
+   TAMPILAN LOGIN VIEW (HALAMAN AWAL)
+   ========================================== */
+#loginView {
+    display: flex;
+    flex-grow: 1;
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.login-card {
+    display: flex;
+    width: 100%;
+    max-width: 750px; /* Ukuran kartu diperkecil lagi dari 850px */
+    min-height: 420px; /* Tinggi minimal diperkecil */
+    background-color: var(--card-bg);
+    border-radius: 20px; /* Lengkungan sedikit dikurangi proporsinya */
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+/* Sisi Kiri - Formulir */
+.login-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px; /* Ruang dalam diperkecil lagi */
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 320px; /* Lebar maksimal form diperkecil lagi */
+}
+
+.login-form-container h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.8rem; 
+    background: linear-gradient(135deg, var(--primary-color), #10b981); /* Gradasi teks biru ke hijau */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 5px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.login-form-container p {
+    color: var(--text-muted);
+    margin-bottom: 25px; 
+    font-size: 0.9rem; 
+    line-height: 1.5;
+}
+
+.form-group {
+    margin-bottom: 12px; /* Jarak antar isian diperkecil lagi */
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: #475569;
+    font-size: 0.75rem; 
+    text-transform: uppercase; /* Membuat label huruf kapital semua */
+    letter-spacing: 0.8px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 14px; 
+    border: 1.5px solid var(--border-color);
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem; 
+    background-color: var(--bg-color);
+    transition: var(--transition);
+    color: var(--text-main);
+}
+
+.form-control::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    background-color: white;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.btn-login {
+    width: 100%;
+    padding: 12px; 
+    background: linear-gradient(135deg, var(--primary-color), #2563eb);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem; 
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: var(--transition);
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+
+.btn-login:hover {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.4);
+}
+
+/* Sisi Kanan - Gambar & Sambutan */
+.login-right {
+    flex: 1.2;
+    position: relative;
+    /* Background gambar edukasi/sekolah */
+    background: url('https://images2.imgbox.com/31/63/M6aAKy6I_o.png') center/cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+}
+
+/* Overlay Gradasi Netral untuk membuat teks terbaca (Tanpa warna biru) */
+.login-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.3));
+    z-index: 1;
+}
+
+.login-welcome-content {
+    position: relative;
+    z-index: 2;
+    padding: 20px; /* Padding diperkecil */
+    max-width: 320px; /* Maksimal lebar tulisan diperkecil lagi */
+}
+
+.login-welcome-content h1 {
+    font-size: clamp(1.2rem, 3vw, 1.5rem); /* Diperkecil lagi */
+    font-weight: 300;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+}
+
+.login-welcome-content h2 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem); /* Diperkecil lagi */
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.1;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.login-welcome-content p {
+    font-size: 0.85rem; /* Diperkecil lagi */
+    opacity: 0.9;
+}
+
+/* ==========================================
+   TAMPILAN MENU KATEGORI (LANDING VIEW)
+   ========================================== */
+#landingView {
+    display: none; /* Disembunyikan saat di halaman login */
+    flex-grow: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 50%, #f0f9ff 100%);
+    padding: 80px 20px;
+    text-align: center;
+}
+
+.landing-header {
+    margin-bottom: 60px;
+}
+
+.landing-header h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 15px;
+}
+
+.landing-header p {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.category-cards-container {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 1000px;
+    width: 100%;
+}
+
+.category-choice-card {
+    background-color: var(--card-bg);
+    border-radius: 28px;
+    padding: 50px 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: var(--transition);
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.category-choice-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top, rgba(255,255,255,0.4), transparent 70%);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.category-choice-card:hover {
+    transform: translateY(-10px);
+}
+
+.card-madiun {
+    background: linear-gradient(145deg, #ffffff 0%, #dcfce7 100%);
+    border: 2px solid #bbf7d0;
+}
+.card-madiun:hover {
+    border-color: #16a34a;
+    box-shadow: 0 20px 35px -10px rgba(22, 163, 74, 0.3);
+}
+.card-madiun .category-choice-title {
+    color: #15803d;
+}
+
+.card-sains {
+    background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+    border: 2px solid #bfdbfe;
+}
+.card-sains:hover {
+    border-color: #2563eb;
+    box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.3);
+}
+.card-sains .category-choice-title {
+    color: #1d4ed8;
+}
+
+.category-logo {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    margin-bottom: 30px;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+}
+
+.card-madiun:hover .category-logo {
+    transform: scale(1.15) translateY(-10px) rotate(4deg);
+    filter: drop-shadow(0 15px 20px rgba(22, 163, 74, 0.2));
+}
+
+.card-sains:hover .category-logo {
+    transform: scale(1.15) translateY(-10px) rotate(-4deg);
+    filter: drop-shadow(0 15px 20px rgba(37, 99, 235, 0.2));
+}
+
+.category-choice-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.category-choice-desc {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* ==========================================
+   TAMPILAN GALERI UTAMA (GALLERY VIEW)
+   ========================================== */
+#galleryView {
+    display: none; 
+    flex-grow: 1;
+    flex-direction: column;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+}
+
+.header {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 15px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.back-btn {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.back-btn:hover {
+    background: var(--border-color);
+    color: var(--primary-color);
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo span {
+    color: var(--primary-color);
+}
+
+.search-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 15px 10px 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: var(--transition);
+    background-color: var(--bg-color);
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    background-color: white;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    width: 16px;
+    height: 16px;
+}
+
+main {
+    padding: 80px 0 80px; 
+    flex-grow: 1;
+    width: 100%;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 40px;
+    margin-bottom: 60px; 
+    flex-wrap: wrap;
+    gap: 15px;
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.05), transparent);
+    padding: 20px;
+    border-radius: 16px;
+}
+
+.section-title h2 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0px; 
+    line-height: 1.1; 
+}
+
+.section-title p {
+    color: var(--text-muted);
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    margin-top: 0px; 
+}
+
+.video-count {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* Video Grid Layout */
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: clamp(15px, 4vw, 25px);
+}
+
+/* Grid Khusus TikTok */
+.video-grid.tiktok-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+    gap: clamp(10px, 3vw, 20px);
+}
+
+.tiktok-grid .card-content {
+    padding: 12px 15px;
+    height: 120px; 
+    min-height: 120px;
+    overflow: hidden; 
+}
+
+.tiktok-grid .card-title {
+    font-size: 1rem;
+    margin-bottom: 5px;
+}
+
+.tiktok-grid .card-desc {
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+}
+
+.tiktok-grid .play-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.tiktok-grid .play-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Video Card Background lebih hidup */
+.video-card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    border: 1px solid var(--border-color);
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.video-card:hover:not(.dummy-card) {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    border-color: var(--primary-color);
+}
+
+.thumbnail-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9; 
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+/* KHUSUS UNTUK TIKTOK */
+.thumbnail-container.format-tiktok {
+    height: 200px; 
+    background-color: #0f172a;
+}
+
+.thumbnail-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.video-card:hover:not(.dummy-card) .thumbnail-container img {
+    transform: scale(1.05);
+}
+
+.duration-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+}
+
+.play-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.video-card:hover:not(.dummy-card) .play-overlay {
+    opacity: 1;
+}
+
+.play-icon {
+    width: 50px;
+    height: 50px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    transform: scale(0.8);
+    transition: var(--transition);
+}
+
+.format-tiktok ~ .card-content .card-category {
+    color: #fe2c55; 
+}
+.thumbnail-container.format-tiktok .play-icon {
+    background-color: #fe2c55;
+}
+
+.video-card:hover:not(.dummy-card) .play-icon {
+    transform: scale(1);
+}
+
+.play-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: white;
+    margin-left: 4px;
+}
+
+.card-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.card-category {
+    color: var(--primary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex-grow: 1;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 20px;
+    background-color: white;
+    border-radius: 12px;
+    border: 1px dashed var(--border-color);
+    color: var(--text-muted);
+}
+
+.countdown-card {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #1e3a8a 100%);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+    cursor: default;
+    border: none;
+}
+
+.countdown-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
+    border: none;
+}
+
+.countdown-timer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.countdown-item {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(5px);
+    padding: 12px 5px;
+    border-radius: 10px;
+    flex: 1;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.countdown-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.countdown-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.9;
+}
+
+.api-error-banner {
+    grid-column: 1 / -1;
+    background-color: #fef2f2;
+    border: 1px solid #f87171;
+    color: #991b1b;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Pagination Styling */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
+    margin-bottom: 60px; 
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.page-btn:hover:not(:disabled) {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.page-btn.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: var(--bg-color);
+}
+
+/* ==========================================
+   FOOTER STYLING
+   ========================================== */
+.app-footer {
+    background-color: var(--card-bg);
+    border-top: 1px solid var(--border-color);
+    padding: 15px 20px; 
+    text-align: center;
+    margin-top: auto; 
+    position: relative;
+    z-index: 10;
+    display: none; /* Sembunyikan footer secara default di halaman login */
+}
+
+.app-footer .footer-logo {
+    font-size: 1rem; 
+    font-weight: 700;
+    color: var(--text-main);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px; 
+}
+
+.app-footer .footer-logo span {
+    color: var(--primary-color);
+}
+
+.app-footer .footer-logo svg {
+    width: 18px; 
+    height: 18px;
+    background-color: var(--primary-color);
+    fill: white;
+    border-radius: 4px;
+    padding: 3px;
+}
+
+.app-footer p {
+    color: var(--text-muted);
+    font-size: 0.8rem; 
+    margin-bottom: 2px;
+}
+
+/* Modal / Lightbox Video */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(8px);
+}
+
+.modal-container {
+    position: relative;
+    width: 95%;
+    max-width: 1000px;
+    background-color: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    z-index: 1001;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+}
+
+.modal-container.modal-tiktok {
+    max-width: 450px; 
+    height: 90vh; 
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================
+   AVATAR & DROPDOWN MENU
+   ========================================== */
+.user-profile {
+    position: fixed;
+    top: 20px;
+    right: 25px;
+    z-index: 999;
+}
+
+.avatar-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    border: 3px solid white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: var(--transition);
+}
+
+.avatar-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.3);
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 60px;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 220px;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    border: 1px solid var(--border-color);
+    transform: translateY(-10px);
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.dropdown-menu.active {
+    display: flex;
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.dropdown-item {
+    padding: 14px 20px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--bg-color);
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-color);
+    color: var(--primary-color);
+}
+
+.dropdown-item.danger:hover {
+    background-color: #fef2f2;
+    color: #ef4444;
+}
+
+/* Modal Khusus Teks (About & Logout) */
+.text-modal-container {
+    background-color: white !important;
+    padding: 40px 30px;
+    text-align: center;
+    max-width: 400px !important;
+}
+
+.text-modal-container h3 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 15px;
+    color: var(--text-main);
+}
+
+.text-modal-container p {
+    color: var(--text-muted);
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.btn-danger {
+    background-color: #ef4444 !important;
+    margin: 0 !important;
+    width: auto !important;
+    padding: 12px 25px !important;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626 !important;
+    box-shadow: 0 8px 15px rgba(239, 68, 68, 0.3) !important;
+}
+
+.btn-secondary {
+    background-color: #f1f5f9 !important;
+    color: var(--text-main) !important;
+    margin: 0 !important;
+    width: auto !important;
+    padding: 12px 25px !important;
+    border: none !important;
+}
+
+.btn-secondary:hover {
+    background-color: #e2e8f0 !important;
+    box-shadow: none !important;
+}
+
+.modal.active .modal-container {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: #1e293b;
+    color: white;
+}
+
+.modal-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 20px;
+}
+
+.close-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.close-btn:hover {
+    background-color: #ef4444;
+}
+
+.iframe-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background-color: #000;
+}
+
+.modal-tiktok .iframe-wrapper {
+    padding-top: 0;
+    flex-grow: 1; 
+    height: 100%;
+}
+
+.iframe-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* Responsivitas Login View */
+@media (max-width: 900px) {
+    .login-card {
+        flex-direction: column-reverse; /* Mengubah susunan menjadi vertikal (Gambar di atas, Form di bawah) */
+        max-width: 500px; /* Membatasi lebar agar kartu tidak melar di layar tablet */
+    }
+    .login-right {
+        flex: none;
+        padding: 40px 20px;
+        min-height: 220px; /* Menjaga agar gambar background tetap terlihat dengan baik */
+    }
+    .login-welcome-content {
+        padding: 0;
+    }
+    .login-welcome-content h1 {
+        font-size: 1.2rem;
+    }
+    .login-welcome-content h2 {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+    }
+    .login-welcome-content p {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    #loginView {
+        padding: 15px; /* Mengurangi jarak pinggir layar pada HP */
+    }
+    .login-card {
+        border-radius: 16px;
+    }
+    .login-left {
+        padding: 30px 20px; /* Memaksimalkan ruang untuk formulir di layar kecil */
+    }
+    .login-right {
+        padding: 30px 15px;
+        min-height: 180px;
+    }
+    .login-form-container h2 {
+        font-size: 1.4rem;
+    }
+    .login-form-container p {
+        font-size: 0.85rem;
+        margin-bottom: 20px;
+    }
+    .form-group {
+        margin-bottom: 10px;
+    }
+    .form-control {
+        padding: 10px 12px;
+    }
+    .btn-login {
+        padding: 12px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .header-left {
+        justify-content: space-between;
+        width: 100%;
+    }
+    .search-container {
+        max-width: 100%;
+    }
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .modal-container {
+        width: 100%;
+        border-radius: 0;
+        height: auto;
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .modal-container.modal-tiktok {
+        height: 100vh;
+        max-width: 100%;
+    }
+}
