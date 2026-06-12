@@ -2,6 +2,7 @@
 // 1. DATA & KONFIGURASI
 // ==========================================
 const API_KEY = "AIzaSyA_FQEAGDCgO3gr7oQ8iRdKQnu1LRFcQ7U";
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwc14Wxjq6CPa13zqFumXxT2IS8NU3dCwwFx3k2uJtl-fShC7FtN3kLAOK4bVFfjkHaoA/exec';
 
 const database = {
     madiun: {
@@ -17,7 +18,8 @@ const database = {
             "ZjWqxR1u7tQ", "GSNdW89tEDc", "PmT-tB9LWD4",
             "CIWjFyON24Q", "Q6mnJ7GMTAY", "LcTZ3dJ5MhA",
             "N0fQXGFmCxw", "4LKlHZt9Rac", "r-bqHvSzwvY",
-            "cU70uzPspQs", "iuUe86c7iXg"
+            "cU70uzPspQs", "iuUe86c7iXg",
+            "4-YBvl_XFAc", "PwbT_68P46k"
         ]
     },
     sains: {
@@ -110,11 +112,16 @@ function performLogout() {
     closeLogoutConfirm();
     userData = {};
     localStorage.removeItem('animasiEduUser'); // Menghapus sesi login dari browser
+    localStorage.removeItem('animasiEduRole'); // Menghapus sesi role admin dari browser
     document.getElementById('loginForm').reset();
+    
+    // Kembalikan form login ke mode siswa
+    toggleAdminForm(false);
     
     document.getElementById('userProfile').style.display = 'none';
     document.getElementById('landingView').style.display = 'none';
     document.getElementById('galleryView').style.display = 'none';
+    document.getElementById('adminView').style.display = 'none'; // Sembunyikan panel admin jika aktif
     document.getElementById('appFooter').style.display = 'none'; // Sembunyikan footer saat logout
     document.getElementById('loginView').style.display = 'flex';
 }
@@ -132,22 +139,56 @@ async function handleLogin(event) {
     submitBtn.innerText = "Memuat Data...";
     submitBtn.disabled = true;
 
+    const inputNamaVal = document.getElementById('inputNama').value.trim();
+
+    // Check if logging in as Admin
+    if (inputNamaVal.toLowerCase() === 'admin') {
+        const inputPassword = prompt("Masukkan Password Admin:");
+        if (!inputPassword) {
+            submitBtn.innerText = originalBtnText;
+            submitBtn.disabled = false;
+            return;
+        }
+
+        const hash = await sha256(inputPassword);
+        const ADMIN_HASH = "6b373cbcfe0b13812cff943505c3cdc9ce5435bf80c61aa41c41f8efd56cbff1";
+
+        if (hash !== ADMIN_HASH) {
+            alert("Password admin salah!");
+            submitBtn.innerText = originalBtnText;
+            submitBtn.disabled = false;
+            return;
+        }
+
+        userData = {
+            nama: "Admin",
+            sekolah: "Panel Admin",
+            kecamatan: "-",
+            kabupaten: "-",
+            kelas: "-"
+        };
+        localStorage.setItem('animasiEduUser', JSON.stringify(userData));
+        localStorage.setItem('animasiEduRole', 'admin');
+        
+        submitBtn.innerText = originalBtnText;
+        submitBtn.disabled = false;
+        showAdminView();
+        return;
+    }
+
     // Simpan data pengguna
     userData = {
-        nama: document.getElementById('inputNama').value,
+        nama: inputNamaVal,
         sekolah: document.getElementById('inputSekolah').value,
         kecamatan: document.getElementById('inputKecamatan').value,
-        guru: document.getElementById('inputGuru').value,
+        kabupaten: document.getElementById('inputKabupaten').value,
         kelas: document.getElementById('inputKelas').value
     };
 
     // Simpan ke Local Storage agar sesi login tidak hilang saat direfresh
     localStorage.setItem('animasiEduUser', JSON.stringify(userData));
 
-    // ==============================================================
-    // PASTE-KAN URL DARI GOOGLE APPS SCRIPT ANDA DI ANTARA TANDA KUTIP DI BAWAH INI
-    // ==============================================================
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2ck4ZCh1JAFAQUr9aN4OUD3iCNSEQ6aPenHggysACpdkv2vs8XgJqC9Ong6QyjcHl/exec'; 
+    // Menggunakan SCRIPT_URL global di bagian atas script 
 
     try {
         // Mengirim data ke Google Sheets tanpa membuat halaman berpindah
@@ -178,6 +219,7 @@ async function handleLogin(event) {
     loginView.style.display = 'none';
     landingView.style.display = 'flex';
     document.getElementById('userProfile').style.display = 'block'; // Tampilkan avatar
+    document.getElementById('adminDropdownLink').style.display = 'none'; // Sembunyikan link admin untuk user biasa
     document.getElementById('appFooter').style.display = 'block'; // Tampilkan footer
     window.scrollTo(0, 0);
 }
@@ -412,6 +454,9 @@ function openModal(video) {
     }
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
+    
+    // Simpan ke database online
+    recordWatchOnline(video);
 }
 
 function closeModal() {
@@ -532,17 +577,558 @@ async function fetchTikTokData() {
 // ==========================================
 // CEK STATUS LOGIN SAAT HALAMAN DIMUAT
 // ==========================================
+// ==========================================
+// CEK STATUS LOGIN SAAT HALAMAN DIMUAT
+// ==========================================
 window.onload = function() {
     const storedUser = localStorage.getItem('animasiEduUser');
     if (storedUser) {
-        // Jika ada data user di browser, lewati halaman login
         userData = JSON.parse(storedUser);
-        const namaDepan = userData.nama.split(' ')[0];
-        greetingName.textContent = `Halo, ${namaDepan}!`;
+        const role = localStorage.getItem('animasiEduRole');
         
-        loginView.style.display = 'none';
-        landingView.style.display = 'flex';
-        document.getElementById('userProfile').style.display = 'block'; 
-        document.getElementById('appFooter').style.display = 'block'; 
+        if (role === 'admin') {
+            showAdminView();
+        } else {
+            const namaDepan = userData.nama.split(' ')[0];
+            greetingName.textContent = `Halo, ${namaDepan}!`;
+            
+            loginView.style.display = 'none';
+            landingView.style.display = 'flex';
+            document.getElementById('userProfile').style.display = 'block'; 
+            document.getElementById('adminDropdownLink').style.display = 'none';
+            document.getElementById('appFooter').style.display = 'block'; 
+        }
     }
 };
+
+// ==========================================
+// FITUR ONLINE TRACKING & ADMIN PANEL
+// ==========================================
+let adminRawData = { watches: [], logins: [] };
+
+async function recordWatchOnline(video) {
+    // 1. Simpan ke local storage (fallback / personal) dengan data detail siswa
+    let localStats = JSON.parse(localStorage.getItem('animasiEduStats') || '[]');
+    localStats.push({
+        nama: userData.nama || 'Anonymous',
+        sekolah: userData.sekolah || '-',
+        kecamatan: userData.kecamatan || '-',
+        kabupaten: userData.kabupaten || '-',
+        kelas: userData.kelas || '-',
+        videoId: video.id,
+        title: video.title,
+        category: video.category,
+        timestamp: new Date().toISOString()
+    });
+    localStorage.setItem('animasiEduStats', JSON.stringify(localStats));
+
+    // 2. Kirim secara online ke Google Sheets
+    if (SCRIPT_URL && SCRIPT_URL !== 'URL_WEB_APP_ANDA_DISINI') {
+        const watchPayload = {
+            action: 'watch',
+            nama: userData.nama || 'Anonymous',
+            sekolah: userData.sekolah || '-',
+            kecamatan: userData.kecamatan || '-',
+            kabupaten: userData.kabupaten || '-',
+            kelas: userData.kelas || '-',
+            videoId: video.id,
+            videoTitle: video.title,
+            category: video.category
+        };
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(watchPayload)
+            });
+        } catch (error) {
+            console.error('Error logging watch online:', error);
+        }
+    }
+}
+
+function showAdminView() {
+    loginView.style.display = 'none';
+    landingView.style.display = 'none';
+    galleryView.style.display = 'none';
+    document.getElementById('appFooter').style.display = 'block';
+    
+    // Tampilkan profile dropdown & link admin dropdown
+    document.getElementById('userProfile').style.display = 'block';
+    document.getElementById('adminDropdownLink').style.display = 'block';
+    
+    // Tampilkan adminView
+    document.getElementById('adminView').style.display = 'flex';
+    
+    // Ambil data admin
+    fetchAdminData();
+}
+
+function goToAdminPanel(event) {
+    if(event) event.preventDefault();
+    document.getElementById('profileDropdown').classList.remove('active');
+    showAdminView();
+}
+
+async function fetchAdminData() {
+    const btn = document.getElementById('btnRefreshAdmin');
+    const originalText = btn.innerText;
+    btn.innerText = "⏳ Memperbarui Data...";
+    btn.disabled = true;
+
+    // Menggunakan SCRIPT_URL global
+    
+    if (SCRIPT_URL && SCRIPT_URL !== 'URL_WEB_APP_ANDA_DISINI') {
+        try {
+            // Google Apps Script redirect handler (handled automatically by standard fetch)
+            const response = await fetch(SCRIPT_URL);
+            const data = await response.json();
+            
+            if (data && (data.watches || data.logins)) {
+                adminRawData.watches = data.watches || [];
+                adminRawData.logins = data.logins || [];
+                renderAdminCharts(adminRawData);
+                btn.innerText = originalText;
+                btn.disabled = false;
+                return;
+            }
+        } catch (error) {
+            console.error('Error fetching online admin data:', error);
+        }
+    }
+
+    // Fallback: Jika tidak terhubung internet, tampilkan data dummy edukatif/local data
+    btn.innerText = "⚠️ Gunakan Data Cache / Local";
+    setTimeout(() => {
+        btn.innerText = originalText;
+        btn.disabled = false;
+    }, 1500);
+
+    // Mock/Local fallback statistics agar admin panel tetap berfungsi demo
+    let localStats = JSON.parse(localStorage.getItem('animasiEduStats') || '[]');
+    
+    // Daftar nama mock/demo agar bervariasi jika tidak terhubung database online
+    const mockNames = ["Budi Santoso", "Siti Aminah", "Rian Pratama", "Lani Wijaya", "Rara Dewanti", "Adi Hidayat", "Dewi Lestari"];
+    const mockClasses = ["Kelas 5A", "Kelas 5B", "Kelas 6A", "Kelas 4B"];
+    const mockKabupatens = ["Madiun", "Ponorogo", "Nganjuk", "Magetan"];
+
+    let fallbackWatches = localStats.map((w, index) => ({
+        timestamp: w.timestamp,
+        nama: (w.nama && w.nama !== 'Admin' && w.nama !== 'admin') ? w.nama : mockNames[index % mockNames.length],
+        sekolah: w.sekolah || "SDN Ngadirejo 03",
+        kecamatan: w.kecamatan || "-",
+        kabupaten: w.kabupaten || mockKabupatens[index % mockKabupatens.length],
+        kelas: w.kelas || mockClasses[index % mockClasses.length],
+        videoId: w.videoId,
+        videoTitle: w.title,
+        category: w.category || "Cerita Madiun Kita"
+    }));
+
+    adminRawData.watches = fallbackWatches;
+    
+    // Generate unique logins list from watches
+    const uniqueLogins = [];
+    const seenUsers = new Set();
+    fallbackWatches.forEach(w => {
+        const key = `${w.nama}|${w.sekolah}|${w.kelas}`;
+        if (!seenUsers.has(key)) {
+            seenUsers.add(key);
+            uniqueLogins.push({
+                timestamp: w.timestamp,
+                nama: w.nama,
+                sekolah: w.sekolah,
+                kecamatan: w.kecamatan,
+                kabupaten: w.kabupaten,
+                kelas: w.kelas
+            });
+        }
+    });
+
+    if (uniqueLogins.length === 0) {
+        uniqueLogins.push({
+            timestamp: new Date().toISOString(),
+            nama: "Siswa Demo",
+            sekolah: "SDN Ngadirejo 03",
+            kecamatan: "-",
+            kabupaten: "-",
+            kelas: "Kelas 5A"
+        });
+    }
+    adminRawData.logins = uniqueLogins;
+    renderAdminCharts(adminRawData);
+}
+
+function renderAdminCharts(data) {
+    const watches = data.watches || [];
+    const logins = data.logins || [];
+
+    // Total counts
+    document.getElementById('adminTotalWatch').textContent = watches.length;
+    
+    // Unique users based on nama + sekolah + kelas
+    const uniqueUsers = new Set();
+    logins.forEach(l => uniqueUsers.add(`${l.nama}|${l.sekolah}|${l.kelas}`));
+    watches.forEach(w => uniqueUsers.add(`${w.nama}|${w.sekolah}|${w.kelas}`));
+    document.getElementById('adminTotalUsers').textContent = uniqueUsers.size || 1;
+
+    // Kategori counts
+    let madiunCount = 0;
+    let sainsCount = 0;
+    watches.forEach(w => {
+        const cat = (w.category || '').toLowerCase();
+        if (cat.includes('madiun') || cat.includes('cerita')) {
+            madiunCount++;
+        } else {
+            sainsCount++;
+        }
+    });
+
+    document.getElementById('adminTotalMadiun').textContent = madiunCount;
+    document.getElementById('adminTotalSains').textContent = sainsCount;
+
+    // RENDER BAR CHART (TOP 10 VIDEOS)
+    const videoFreq = {};
+    watches.forEach(w => {
+        const title = w.videoTitle || 'Video';
+        videoFreq[title] = (videoFreq[title] || 0) + 1;
+    });
+
+    const sortedVideos = Object.entries(videoFreq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+
+    const barChartContainer = document.getElementById('adminBarChart');
+    if (sortedVideos.length === 0) {
+        barChartContainer.innerHTML = '<div class="no-data-msg">Belum ada video yang ditonton siswa.</div>';
+    } else {
+        barChartContainer.innerHTML = '';
+        const maxViews = sortedVideos[0][1];
+        sortedVideos.forEach(([title, count]) => {
+            const pct = (count / maxViews) * 100;
+            const isSains = watches.find(w => w.videoTitle === title)?.category?.toLowerCase().includes('sain') ? 'sains-fill' : '';
+            
+            const barRow = document.createElement('div');
+            barRow.className = 'bar-row';
+            barRow.innerHTML = `
+                <div class="bar-label" title="${title}">${title}</div>
+                <div class="bar-wrapper">
+                    <div class="bar-fill ${isSains}" style="width: ${pct}%"></div>
+                </div>
+                <div class="bar-value">${count}x</div>
+            `;
+            barChartContainer.appendChild(barRow);
+        });
+    }
+
+    // RENDER PIE CHART (SVG Donut Chart) & Category Bars (Berdasarkan jumlah USER/SISWA unik)
+    const madiunUsers = new Set();
+    const sainsUsers = new Set();
+    
+    watches.forEach(w => {
+        const userKey = `${w.nama || ''}|${w.sekolah || ''}|${w.kelas || ''}`;
+        const cat = (w.category || '').toLowerCase();
+        if (cat.includes('madiun') || cat.includes('cerita')) {
+            madiunUsers.add(userKey);
+        } else {
+            sainsUsers.add(userKey);
+        }
+    });
+
+    const madiunUserCount = madiunUsers.size;
+    const sainsUserCount = sainsUsers.size;
+    const totalActiveUsers = new Set([...madiunUsers, ...sainsUsers]).size;
+    
+    const madiunPct = totalActiveUsers > 0 ? Math.round((madiunUserCount / totalActiveUsers) * 100) : 0;
+    const sainsPct = totalActiveUsers > 0 ? Math.round((sainsUserCount / totalActiveUsers) * 100) : 0;
+
+    // Angka total siswa kecil di dalam lingkaran
+    document.getElementById('adminPiePercentNum').textContent = totalActiveUsers;
+    document.getElementById('adminPiePercentLbl').textContent = "Siswa";
+    
+    document.getElementById('madiunPct').textContent = `${madiunUserCount} Siswa (${madiunPct}%)`;
+    document.getElementById('sainsPct').textContent = `${sainsUserCount} Siswa (${sainsPct}%)`;
+
+    // Update Vertical progress bars (Bottom-to-Top) dengan jumlah siswa detail
+    document.getElementById('madiunVerticalVal').innerHTML = `${madiunUserCount} Siswa <span style="font-size: 0.7rem; font-weight: 500; opacity: 0.8;">(${madiunPct}%)</span>`;
+    document.getElementById('madiunVerticalFill').style.height = `${madiunPct}%`;
+    document.getElementById('sainsVerticalVal').innerHTML = `${sainsUserCount} Siswa <span style="font-size: 0.7rem; font-weight: 500; opacity: 0.8;">(${sainsPct}%)</span>`;
+    document.getElementById('sainsVerticalFill').style.height = `${sainsPct}%`;
+
+    const madiunSegment = document.querySelector('.segment-madiun');
+    const sainsSegment = document.querySelector('.segment-sains');
+
+    if (madiunSegment && sainsSegment) {
+        if (totalActiveUsers === 0) {
+            madiunSegment.setAttribute('stroke-dasharray', '0 100');
+            sainsSegment.setAttribute('stroke-dasharray', '0 100');
+        } else {
+            // Formula donut SVG: cx 21, cy 21, r 15.915 -> circumference = 100
+            madiunSegment.setAttribute('stroke-dasharray', `${madiunPct} ${100 - madiunPct}`);
+            madiunSegment.setAttribute('stroke-dashoffset', '25'); // start at top
+
+            sainsSegment.setAttribute('stroke-dasharray', `${sainsPct} ${100 - sainsPct}`);
+            sainsSegment.setAttribute('stroke-dashoffset', `${25 - madiunPct}`);
+        }
+    }
+
+    // RENDER PIE CHART UNTUK TOP 10 VIDEOS
+    const top10TotalViews = sortedVideos.reduce((sum, item) => sum + item[1], 0);
+    renderTopVideosPie(sortedVideos, top10TotalViews);
+
+    // RENDER TABLE
+    renderAdminTableRows(watches);
+}
+
+function renderAdminTableRows(watchesList) {
+    const tbody = document.getElementById('adminHistoryBody');
+    tbody.innerHTML = '';
+
+    if (watchesList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="no-data-msg">Tidak ada riwayat tontonan untuk ditampilkan.</td></tr>`;
+        return;
+    }
+
+    // Ambil limit tampil yang dipilih
+    const limitSelect = document.getElementById('adminHistoryLimit');
+    const limitVal = limitSelect ? parseInt(limitSelect.value) : 100;
+
+    // Sort watches by date descending dan ambil sesuai limit
+    const sortedWatches = [...watchesList]
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, limitVal);
+
+    sortedWatches.forEach(w => {
+        let dateStr = "Tonton";
+        if (w.timestamp) {
+            const date = new Date(w.timestamp);
+            dateStr = date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        const isMadiun = (w.category || '').toLowerCase().includes('madiun') || (w.category || '').toLowerCase().includes('cerita');
+        const badgeClass = isMadiun ? 'status-madiun' : 'status-sains';
+        const catLabel = isMadiun ? 'Madiun Kita' : 'Sains Harian';
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><small>${dateStr}</small></td>
+            <td><strong>${w.nama}</strong></td>
+            <td><small>${w.kelas} - ${w.sekolah}</small></td>
+            <td>${w.videoTitle}</td>
+            <td><span class="status-badge ${badgeClass}">${catLabel}</span></td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function filterAdminHistoryTable() {
+    const searchVal = document.getElementById('adminSearchHistory').value.toLowerCase().trim();
+    if (!searchVal) {
+        renderAdminTableRows(adminRawData.watches);
+        return;
+    }
+
+    const filtered = adminRawData.watches.filter(w => {
+        return (w.nama || '').toLowerCase().includes(searchVal) ||
+               (w.sekolah || '').toLowerCase().includes(searchVal) ||
+               (w.kelas || '').toLowerCase().includes(searchVal) ||
+               (w.videoTitle || '').toLowerCase().includes(searchVal) ||
+               (w.category || '').toLowerCase().includes(searchVal);
+    });
+
+    renderAdminTableRows(filtered);
+}
+
+function changeAdminHistoryLimit() {
+    filterAdminHistoryTable();
+}
+
+// Modal Setup Guide
+function openScriptGuide() {
+    document.getElementById('scriptGuideModal').classList.add('active');
+}
+
+function closeScriptGuide() {
+    document.getElementById('scriptGuideModal').classList.remove('active');
+}
+
+// Toggle Admin Login Form
+function toggleAdminForm(show) {
+    const studentContainer = document.getElementById('studentLoginContainer');
+    const adminContainer = document.getElementById('adminLoginContainer');
+    const toggleBtn = document.querySelector('.admin-toggle-btn');
+    
+    if (show) {
+        studentContainer.style.display = 'none';
+        adminContainer.style.display = 'block';
+        toggleBtn.style.display = 'none';
+        document.getElementById('adminPasswordInput').focus();
+    } else {
+        studentContainer.style.display = 'block';
+        adminContainer.style.display = 'none';
+        toggleBtn.style.display = 'flex';
+        document.getElementById('adminPasswordInput').value = '';
+    }
+}
+
+// Handle Admin Password Submission Form
+async function handleAdminPasswordLogin(event) {
+    event.preventDefault();
+    const pwdInput = document.getElementById('adminPasswordInput');
+    const submitBtn = event.target.querySelector('.btn-login');
+    const originalText = submitBtn.innerText;
+    
+    submitBtn.innerText = "⏳ Memverifikasi...";
+    submitBtn.disabled = true;
+
+    const password = pwdInput.value;
+    const hash = await sha256(password);
+    const ADMIN_HASH = "6b373cbcfe0b13812cff943505c3cdc9ce5435bf80c61aa41c41f8efd56cbff1";
+
+    if (hash === ADMIN_HASH) {
+        userData = {
+            nama: "Admin",
+            sekolah: "Panel Admin",
+            kecamatan: "-",
+            kabupaten: "-",
+            kelas: "-"
+        };
+        localStorage.setItem('animasiEduUser', JSON.stringify(userData));
+        localStorage.setItem('animasiEduRole', 'admin');
+        
+        pwdInput.value = '';
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+        
+        // Reset form view state
+        toggleAdminForm(false);
+        
+        showAdminView();
+    } else {
+        alert("Password admin salah!");
+        pwdInput.value = '';
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+        pwdInput.focus();
+    }
+}
+
+// SHA-256 Hashing Helper (Hides password from Ctrl+U view-source)
+async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);                    
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    return hashHex;
+}
+
+// Helper to shorten long video titles for legends
+function shortenVideoTitle(title) {
+    if (!title) return "";
+    let clean = title;
+    
+    // Hapus instansi / sekolah / kecamatan / madiun yang berulang
+    clean = clean.replace(/Kecamatan\s+[A-Za-z]+\s+Kabupaten\s+[A-Za-z]+/gi, "");
+    clean = clean.replace(/Kecamatan\s+[A-Za-z]+/gi, "");
+    clean = clean.replace(/Bersama\s+SDN\s+Ngadirejo\s+03/gi, "");
+    clean = clean.replace(/Bersama\s+SDN\s+NGADIREJO\s+03/gi, "");
+    
+    // Hapus prefiks umum
+    clean = clean.replace(/Animasi\s+Pembelajaran\s+/gi, "");
+    clean = clean.replace(/Episode\s+(\d+)\s+Cerita\s+/gi, "Eps $1: ");
+    clean = clean.replace(/Episode\s+(\d+)\s+/gi, "Eps $1: ");
+    
+    clean = clean.trim();
+    
+    // Batasi panjang agar fit di layout 2 kolom
+    if (clean.length > 26) {
+        clean = clean.substring(0, 24) + "...";
+    }
+    return clean;
+}
+
+// Render Donut Chart for Top 10 Videos
+function renderTopVideosPie(sortedVideos, totalViews) {
+    const svg = document.getElementById('topVideosPieChart');
+    const legend = document.getElementById('topVideosPieLegend');
+    const centerText = document.getElementById('topVideosPiePercentNum');
+
+    // Reset old SVG segments (keep donut-hole and donut-ring)
+    const oldSegments = svg.querySelectorAll('.donut-segment');
+    oldSegments.forEach(s => s.remove());
+    legend.innerHTML = '';
+
+    centerText.textContent = totalViews;
+
+    if (totalViews === 0 || sortedVideos.length === 0) {
+        legend.innerHTML = '<div class="no-data-msg" style="grid-column: 1/-1;">Belum ada video yang ditonton.</div>';
+        return;
+    }
+
+    // Colors palette for up to 10 videos
+    const colors = [
+        '#3b82f6', // blue
+        '#10b981', // green
+        '#8b5cf6', // purple
+        '#f97316', // orange
+        '#ec4899', // pink
+        '#eab308', // yellow
+        '#06b6d4', // cyan
+        '#14b8a6', // teal
+        '#f43f5e', // rose
+        '#64748b'  // slate
+    ];
+
+    let accumulatedPercent = 0;
+    sortedVideos.forEach(([title, count], index) => {
+        const pct = (count / totalViews) * 100;
+        const color = colors[index % colors.length];
+
+        // Create circle slice
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('class', 'donut-segment');
+        circle.setAttribute('cx', '21');
+        circle.setAttribute('cy', '21');
+        circle.setAttribute('r', '15.915');
+        circle.setAttribute('fill', 'transparent');
+        circle.setAttribute('stroke', color);
+        circle.setAttribute('stroke-width', '5');
+        circle.setAttribute('stroke-dasharray', `${pct} ${100 - pct}`);
+        
+        // Start offset rotation
+        const offset = 25 - accumulatedPercent;
+        circle.setAttribute('stroke-dashoffset', offset.toString());
+
+        svg.appendChild(circle);
+
+        // Singkat judul video untuk legenda agar rapi
+        const shortTitle = shortenVideoTitle(title);
+
+        // Add legend grid item
+        const legendItem = document.createElement('div');
+        legendItem.className = 'legend-item-small';
+        legendItem.style.display = 'flex';
+        legendItem.style.alignItems = 'center';
+        legendItem.style.gap = '6px';
+        legendItem.style.fontSize = '0.75rem';
+        legendItem.style.fontWeight = '500';
+        legendItem.style.color = 'var(--text-main)';
+        
+        legendItem.innerHTML = `
+            <span class="dot" style="background-color: ${color}; width: 8px; height: 8px; display: inline-block; border-radius: 50%; flex-shrink: 0;"></span>
+            <span class="legend-text" title="${title}" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 0.75rem;">
+                ${shortTitle} <strong>(${count}x)</strong>
+            </span>
+        `;
+        legend.appendChild(legendItem);
+
+        accumulatedPercent += pct;
+    });
+}
